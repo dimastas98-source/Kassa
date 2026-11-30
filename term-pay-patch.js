@@ -104,7 +104,7 @@
         renderDay();
       };
     });
-    const add = document.getElementById("c--pay-add");
+    const add = document.getElementById("c-pay-add");
     if(add) add.onclick = ()=>{
       const sumEl = document.getElementById("c-pay-sum");
       const atEl = document.getElementById("c-pay-at");
