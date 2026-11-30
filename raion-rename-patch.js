@@ -16,7 +16,7 @@
     const tr = ensureTripRates(S);
     if(tr[oldName] != null){ tr[newName] = tr[oldName]; delete tr[oldName]; }
     const lr = ensureLunchRates(S);
-    if if(lr[oldName] != null){ lr[newName] = lr[oldName]; delete lr[oldName]; }
+    if(lr[oldName] != null){ lr[newName] = lr[oldName]; delete lr[oldName]; }
 
     // обновить все дни водителей
     const days = S.days || {};
@@ -62,7 +62,6 @@
     };
   }
 
-  // также в скрытом списке сотрудников, если когда-то покажется
   if(typeof renderRaionAdmin === "function"){
     const _ra = renderRaionAdmin;
     renderRaionAdmin = function(){
