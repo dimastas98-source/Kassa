@@ -1,7 +1,8 @@
 /* patch:
+ * qr field = QR развоз (в must)
+ * payments = QR офис (в itog)
  * must = razvoz - qr - ret - cons
  * itog = must - cash - exp - term - payments
- * блок платежей называется QR офис
  */
 (function(){
   function ensurePayments(r){
@@ -33,12 +34,12 @@
     return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
   }
 
-  function relabelQrOffice(){
+  function relabelQrRazvoz(){
     const qr = document.getElementById("c-qr");
     if(!qr) return;
     let lab = qr.previousElementSibling;
     while(lab && lab.tagName !== "LABEL") lab = lab.previousElementSibling;
-    if(lab && lab.tagName === "LABEL") lab.textContent = "QR офис";
+    if(lab && lab.tagName === "LABEL") lab.textContent = "QR развоз";
   }
 
   function findTermAnchor(){
@@ -80,9 +81,10 @@
 
     payEl.innerHTML = `
       <div style="margin-top:4px">
+        <div style="margin-bottom:4px">QR офис</div>
         ${rows}
         <div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap">
-          <input id="c-pay-sum" inputmode="numeric" placeholder="QR офис" style="flex:1;min-width:90px">
+          <input id="c-pay-sum" inputmode="numeric" placeholder="сумма" style="flex:1;min-width:90px">
           <input id="c-pay-at" type="datetime-local" style="flex:1;min-width:160px">
           <input id="c-pay-note" placeholder="коммент" style="flex:1;min-width:100px">
           <button type="button" class="ghost" id="c-pay-add" style="flex:0">+</button>
@@ -102,7 +104,7 @@
         renderDay();
       };
     });
-    const add = document.getElementById("c-pay-add");
+    const add = document.getElementById("c--pay-add");
     if(add) add.onclick = ()=>{
       const sumEl = document.getElementById("c-pay-sum");
       const atEl = document.getElementById("c-pay-at");
@@ -129,20 +131,20 @@
     const _rd = renderDay;
     renderDay = function(){
       _rd.apply(this, arguments);
-      relabelQrOffice();
+      relabelQrRazvoz();
       try{
         const r = recCash();
         const box = document.getElementById("c-day-rest");
         if(box && r){
           const pays = paySum(r);
           const termLine = n(r.term) ? `<p>KASPI PAY <b>${fmt(r.term)}</b></p>` : "";
-          // QR офис: поле qr и/или список — одной строкой
-          const qrTotal = n(r.qr) + pays;
-          const qrLine = qrTotal ? `<p>QR офис <b>${fmt(qrTotal)}</b></p>` : "";
+          const qrRazvozLine = n(r.qr) ? `<p>QR развоз <b>${fmt(r.qr)}</b></p>` : "";
+          const qrOfficeLine = pays ? `<p>QR офис <b>${fmt(pays)}</b></p>` : "";
           box.innerHTML = `
             <p>Должен нал. <b>${fmt(must(r))}</b></p>
             ${termLine}
-            ${qrLine}
+            ${qrRazvozLine}
+            ${qrOfficeLine}
             <p>Касса нал. <b>${fmt(cashSum(r))}</b> · расход <b>${fmt(expSum(r))}</b></p>
             <p class="big ${itog(r)>0?"itog-minus":itog(r)<0?"itog-plus":"itog-ok"}">Итог ${fmtItog(itog(r))}</p>`;
         }
