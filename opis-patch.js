@@ -1,4 +1,4 @@
-/* patch: opis — QR офис один раз, без детализации платежей */
+/* patch: opis — QR развоз и QR офис раздельно */
 (function(){
   if (typeof printOpis !== "function" || typeof opisCardHtml !== "function") return;
 
@@ -13,7 +13,6 @@
     const kassa = billsOnly + n(r.coins);
     const qty = b => n(r.bills && r.bills[b]);
     const pays = paysOf(r);
-    const qrTotal = n(r.qr) + pays;
     const bill = (nom, label, sum) => `<tr>
       <td class="lab">${label}</td>
       <td class="n amt">${sum===""?"":fmt(sum)}</td>
@@ -27,7 +26,8 @@
     botRows += `<tr><td colspan="2" class="title">Развоз: ${fmt(r.razvoz)}</td></tr>`;
     botRows += `<tr><td>Должен нал:</td><td class="n">${fmt(must(r))}</td></tr>`;
     if(n(r.term)) botRows += `<tr><td>KASPI PAY:</td><td class="n">${fmt(r.term)}</td></tr>`;
-    if(qrTotal) botRows += `<tr><td>QR офис:</td><td class="n">${fmt(qrTotal)}</td></tr>`;
+    if(n(r.qr)) botRows += `<tr><td>QR развоз:</td><td class="n">${fmt(r.qr)}</td></tr>`;
+    if(pays) botRows += `<tr><td>QR офис:</td><td class="n">${fmt(pays)}</td></tr>`;
     botRows += `<tr><td>Расход:</td><td class="n">${fmt(expSum(r))}</td></tr>`;
     botRows += `<tr><td>Касса:</td><td class="n bold">${fmt(kassa)}</td></tr>`;
     botRows += `<tr class="tot"><td>Итог:</td><td class="n">${fmtItog(itog(r))}</td></tr>`;
